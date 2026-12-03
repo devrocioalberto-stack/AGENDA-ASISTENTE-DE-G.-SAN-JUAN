@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda del gerente: ECOM San Juan de Huayllay</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#1b2433;--muted:#667085;--line:#dde2ea;--accent:#1f3864;--accent-t:#fff;--red:#d93025;--amber:#e8a200;--green:#1e8e3e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#1a2130;--text:#e9edf5;--muted:#9aa5b8;--line:#2c3547;--accent:#7fa4ec;--accent-t:#0b1220;--red:#ff6b61;--amber:#ffca3d;--green:#4cc972;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#1a2130;--text:#e9edf5;--muted:#9aa5b8;--line:#2c3547;--accent:#7fa4ec;--accent-t:#0b1220;--red:#ff6b61;--amber:#ffca3d;--green:#4cc972;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Arial,Helvetica,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:22px 0 8px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px}
+.date{flex:1;text-align:center;font-weight:700;min-width:180px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
+.wd{padding:6px 2px;text-align:center;font-size:12px;position:relative}
+.wd b{display:block;font-size:17px}
+.wd.sel{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.wd i{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:9px;padding:0 5px}
+.stat{color:var(--muted);font-size:14px;margin:10px 0}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--u);border-radius:10px;padding:12px;margin-bottom:10px;align-items:flex-start}
+.u-alta{--u:var(--red)}.u-media{--u:var(--amber)}.u-baja{--u:var(--green)}
+.card.done{opacity:.6}.card.done .t{text-decoration:line-through}
+.ck{flex:none;width:24px;height:24px;border:2px solid var(--muted);border-radius:6px;text-align:center;line-height:20px;font-weight:700;color:var(--green)}
+.body{flex:1;min-width:0}.t{font-weight:700;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;background:color-mix(in srgb,var(--u) 18%,transparent);color:var(--text)}
+.late{background:var(--red);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:26px 0}
+
+button.pri{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:700}
+button.danger{color:var(--red);border-color:var(--red)}
+.card input[type=checkbox]{width:24px;height:24px;margin-top:2px;flex:none}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.urg{display:flex;gap:8px}.urg button{flex:1;border-width:2px}
+.urg button.on{background:var(--u);color:#fff;border-color:var(--u);font-weight:700}
+.acts{display:flex;gap:8px;justify-content:space-between;margin-top:16px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:14px}.chk input{width:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Agenda del gerente</h1>
+  <div class="sub">ECOM San Juan de Huayllay. Datos en vivo desde Google Calendar.</div>
+  <div class="leg"><span><i style="background:var(--red)"></i>Urgencia alta</span><span><i style="background:var(--amber)"></i>Media</span><span><i style="background:var(--green)"></i>Baja</span></div>
+  <div class="bar">
+    <button id="prev" aria-label="Día anterior">&lt;</button>
+    <div class="date" id="dlabel"></div>
+    <button id="next" aria-label="Día siguiente">&gt;</button>
+    <button id="hoy">Hoy</button>
+    <button id="mode">Editar</button>
+    <button class="pri" id="add" hidden>+ Nueva</button>
+  </div>
+  <div class="week" id="week"></div>
+  <div class="stat" id="stat"></div>
+  <div id="list"><div class="empty">Cargando agenda...</div></div>
+  <div id="undated"></div>
+</div>
+
+<dialog id="cdlg">
+  <b>Código de edición</b>
+  <label for="c-in">Escribe el código para poder editar</label>
+  <input type="password" id="c-in" inputmode="numeric" autocomplete="off">
+  <div class="acts"><span></span><span><button id="c-no">Cancelar</button> <button class="pri" id="c-ok">Entrar</button></span></div>
+</dialog>
+
+<dialog id="dlg">
+  <b id="dtitle">Nueva actividad</b>
+  <label for="f-t">Título</label><input type="text" id="f-t">
+  <div class="row">
+    <div><label for="f-d">Fecha</label><input type="date" id="f-d"></div>
+    <div><label for="f-h">Hora</label><input type="time" id="f-h"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="f-s"> Pendiente sin día fijo</label>
+  <label for="f-l">Lugar</label><input type="text" id="f-l">
+  <label for="f-k">Tipo</label><select id="f-k"><option>Reunión</option><option>Pendiente</option></select>
+  <label>Urgencia</label>
+  <div class="urg" id="urg">
+    <button data-u="alta" class="u-alta">Alta</button>
+    <button data-u="media" class="u-media">Media</button>
+    <button data-u="baja" class="u-baja">Baja</button>
+  </div>
+  <label for="f-n">Notas</label><textarea id="f-n" rows="3"></textarea>
+  <label class="chk"><input type="checkbox" id="f-c"> Cancelada</label>
+  <div class="acts">
+    <button class="danger" id="del">Eliminar</button>
+    <span><button id="cancel">Cancelar</button> <button class="pri" id="save">Guardar</button></span>
+  </div>
+</dialog>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var API="/.netlify/functions/agenda",items=[],editing=null,urg="media",loaded=false,code="";
+try{code=sessionStorage.getItem("ac")||""}catch(e){}
+function pad(n){return String(n).padStart(2,"0")}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){var p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function h12(h){if(!h)return "Sin hora";var p=h.split(":").map(Number);return ((p[0]%12)||12)+":"+pad(p[1])+(p[0]>=12?" p. m.":" a. m.")}
+function longDate(s){var t=new Intl.DateTimeFormat("es-PE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(parse(s));return t.charAt(0).toUpperCase()+t.slice(1)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var ORD={alta:0,media:1,baja:2},TODAY=iso(new Date()),sel=TODAY;
+function fin(x){return x.hecho||x.cancelada}
+function sortF(a,b){if(fin(a)!==fin(b))return fin(a)?1:-1;var x=a.hora||"99:99",y=b.hora||"99:99";if(x!==y)return x<y?-1:1;return (ORD[a.urgencia]||1)-(ORD[b.urgencia]||1)}
+
+function api(m,qs,b){
+  var h={"Content-Type":"application/json"};if(code)h["x-edit-code"]=code;
+  return fetch(API+(qs||""),{method:m,headers:h,body:b?JSON.stringify(b):undefined}).then(function(r){
+    return r.json().then(function(j){
+      if(!r.ok){if(r.status===401&&m!=="GET"){code="";try{sessionStorage.removeItem("ac")}catch(e){}setMode()}throw new Error(j.error||"Error")}
+      return j})})}
+function load(){
+  var d=new Date(),a=new Date(d.getTime()-30*864e5),z=new Date(d.getTime()+120*864e5);
+  api("GET","?desde="+encodeURIComponent(a.toISOString())+"&hasta="+encodeURIComponent(z.toISOString()))
+   .then(function(j){items=j.items;loaded=true;render()})
+   .catch(function(){if(!loaded)$("list").textContent="No se pudo cargar la agenda. Intenta de nuevo en un momento."})}
+function patch(x,ch){return api("PATCH","?id="+encodeURIComponent(x.id),Object.assign({},x,ch)).then(load).catch(function(e){alert(e.message);load()})}
+
+function card(x){
+  var c=el("div","card u-"+(x.urgencia||"media")+(fin(x)?" done":""));
+  if(code){var cb=el("input");cb.type="checkbox";cb.checked=!!x.hecho;cb.setAttribute("aria-label","Marcar como hecha");cb.onchange=function(){patch(x,{hecho:cb.checked})};c.appendChild(cb)}
+  else c.appendChild(el("div","ck",fin(x)?"✓":""));
+  var b=el("div","body");b.appendChild(el("div","t",x.titulo));
+  var m=el("div","meta");m.appendChild(el("span","tag",x.tipo+" · "+x.urgencia));
+  if(x.cancelada)m.appendChild(el("span","tag late","Cancelada"));
+  else if(!x.hecho&&!x.sinDia&&x.fecha<TODAY)m.appendChild(el("span","tag late","Atrasada"));
+  m.appendChild(document.createTextNode((x.sinDia?"Sin día fijo":h12(x.hora))+(x.lugar?" | "+x.lugar:"")));
+  b.appendChild(m);if(x.notas)b.appendChild(el("div","meta",x.notas));
+  c.appendChild(b);
+  if(code){var e=el("button",null,"Editar");e.onclick=function(){openDlg(x)};c.appendChild(e)}
+  return c}
+
+function render(){
+  $("dlabel").textContent=longDate(sel);
+  var wk=$("week");wk.textContent="";
+  var dow=(parse(sel).getDay()+6)%7,mon=addDays(sel,-dow),names=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+  for(var i=0;i<7;i++){(function(day,i){
+    var b=el("button","wd"+(day===sel?" sel":""));
+    b.appendChild(el("span",null,names[i]));b.appendChild(el("b",null,String(parse(day).getDate())));
+    var n=items.filter(function(x){return x.fecha===day&&!x.sinDia&&!fin(x)}).length;
+    if(n)b.appendChild(el("i",null,String(n)));
+    b.onclick=function(){sel=day;render()};wk.appendChild(b)})(addDays(mon,i),i)}
+  var list=items.filter(function(x){return x.fecha===sel&&!x.sinDia}).sort(sortF),done=list.filter(fin).length;
+  $("stat").textContent=list.length?done+" de "+list.length+" completadas":"";
+  var box=$("list");box.textContent="";
+  if(!loaded){box.appendChild(el("div","empty","Cargando agenda..."));return}
+  if(!list.length)box.appendChild(el("div","empty","No hay actividades este día."));
+  list.forEach(function(x){box.appendChild(card(x))});
+  var u=$("undated");u.textContent="";
+  var nd=items.filter(function(x){return x.sinDia&&!fin(x)}).sort(sortF);
+  if(nd.length){u.appendChild(el("h2",null,"Pendientes sin día fijo"));nd.forEach(function(x){u.appendChild(card(x))})}
+}
+
+function setUrg(u){urg=u;document.querySelectorAll("#urg button").forEach(function(b){b.classList.toggle("on",b.dataset.u===u)})}
+function openDlg(x){
+  editing=x?x.id:null;$("dtitle").textContent=x?"Editar actividad":"Nueva actividad";
+  $("f-t").value=x?x.titulo:"";$("f-d").value=x?x.fecha:sel;$("f-h").value=x?x.hora:"";$("f-l").value=x?x.lugar:"";
+  $("f-k").value=x?x.tipo:"Pendiente";$("f-n").value=x?x.notas:"";$("f-s").checked=x?!!x.sinDia:false;$("f-c").checked=x?!!x.cancelada:false;
+  setUrg(x?x.urgencia:"media");$("del").style.visibility=x?"visible":"hidden";$("del").textContent="Eliminar";$("dlg").showModal()}
+document.querySelectorAll("#urg button").forEach(function(b){b.onclick=function(){setUrg(b.dataset.u)}});
+$("cancel").onclick=function(){$("dlg").close()};
+$("save").onclick=function(){
+  var t=$("f-t").value.trim();if(!t){$("f-t").focus();return}
+  var old=editing?items.find(function(x){return x.id===editing}):null,sd=$("f-s").checked;
+  var data={titulo:t,fecha:$("f-d").value||sel,hora:sd?"":$("f-h").value,lugar:$("f-l").value.trim(),tipo:$("f-k").value,urgencia:urg,notas:$("f-n").value.trim(),sinDia:sd,cancelada:$("f-c").checked,hecho:old?!!old.hecho:false};
+  $("save").disabled=true;
+  var p=editing?api("PATCH","?id="+encodeURIComponent(editing),data):api("POST","",data);
+  p.then(function(){sel=data.fecha;$("dlg").close();load()}).catch(function(e){alert(e.message)}).then(function(){$("save").disabled=false})};
+$("del").onclick=function(){
+  if($("del").textContent==="Eliminar"){$("del").textContent="Confirmar eliminación";return}
+  api("DELETE","?id="+encodeURIComponent(editing)).then(function(){$("dlg").close();load()}).catch(function(e){alert(e.message)})};
+
+function setMode(){$("mode").textContent=code?"Salir de edición":"Editar";$("add").hidden=!code;render()}
+$("mode").onclick=function(){if(code){code="";try{sessionStorage.removeItem("ac")}catch(e){}setMode()}else{$("c-in").value="";$("cdlg").showModal()}};
+$("c-no").onclick=function(){$("cdlg").close()};
+$("c-ok").onclick=function(){var v=$("c-in").value.trim();if(!v)return;code=v;try{sessionStorage.setItem("ac",v)}catch(e){}$("cdlg").close();setMode()};
+$("prev").onclick=function(){sel=addDays(sel,-1);render()};
+$("next").onclick=function(){sel=addDays(sel,1);render()};
+$("hoy").onclick=function(){sel=TODAY;render()};
+$("add").onclick=function(){openDlg(null)};
+setMode();load();setInterval(load,60000);
+</script>
+</body>
+</html>
