@@ -76,6 +76,13 @@ input[type=text],input[type=password],input[type=date],input[type=time],select,t
   <div class="acts"><span></span><span><button id="c-no">Cancelar</button> <button class="pri" id="c-ok">Entrar</button></span></div>
 </dialog>
 
+<dialog id="vdlg">
+  <b>Agenda protegida</b>
+  <label for="v-in" id="v-lb">Escribe el código para ver la agenda</label>
+  <input type="password" id="v-in" autocomplete="off">
+  <div class="acts"><span></span><button class="pri" id="v-ok">Entrar</button></div>
+</dialog>
+
 <dialog id="dlg">
   <b id="dtitle">Nueva actividad</b>
   <label for="f-t">Título</label><input type="text" id="f-t">
@@ -102,8 +109,8 @@ input[type=text],input[type=password],input[type=date],input[type=time],select,t
 
 <script>
 var $=function(i){return document.getElementById(i)};
-var API="/.netlify/functions/agenda",items=[],editing=null,urg="media",loaded=false,code="";
-try{code=sessionStorage.getItem("ac")||""}catch(e){}
+var API="/.netlify/functions/agenda",items=[],editing=null,urg="media",loaded=false,code="",vcode="";
+try{code=sessionStorage.getItem("ac")||"";vcode=localStorage.getItem("av")||""}catch(e){}
 function pad(n){return String(n).padStart(2,"0")}
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function parse(s){var p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
@@ -116,16 +123,22 @@ function fin(x){return x.hecho||x.cancelada}
 function sortF(a,b){if(fin(a)!==fin(b))return fin(a)?1:-1;var x=a.hora||"99:99",y=b.hora||"99:99";if(x!==y)return x<y?-1:1;return (ORD[a.urgencia]||1)-(ORD[b.urgencia]||1)}
 
 function api(m,qs,b){
-  var h={"Content-Type":"application/json"};if(code)h["x-edit-code"]=code;
+  var h={"Content-Type":"application/json"};if(code)h["x-edit-code"]=code;if(vcode)h["x-view-code"]=vcode;
   return fetch(API+(qs||""),{method:m,headers:h,body:b?JSON.stringify(b):undefined}).then(function(r){
     return r.json().then(function(j){
-      if(!r.ok){if(r.status===401&&m!=="GET"){code="";try{sessionStorage.removeItem("ac")}catch(e){}setMode()}throw new Error(j.error||"Error")}
+      if(!r.ok){if(r.status===401&&m==="GET"){var had=!!vcode;askView(had);throw new Error("ver")}if(r.status===401&&m!=="GET"){code="";try{sessionStorage.removeItem("ac")}catch(e){}setMode()}throw new Error(j.error||"Error")}
       return j})})}
 function load(){
   var d=new Date(),a=new Date(d.getTime()-30*864e5),z=new Date(d.getTime()+120*864e5);
   api("GET","?desde="+encodeURIComponent(a.toISOString())+"&hasta="+encodeURIComponent(z.toISOString()))
    .then(function(j){items=j.items;loaded=true;render()})
-   .catch(function(){if(!loaded)$("list").textContent="No se pudo cargar la agenda. Intenta de nuevo en un momento."})}
+   .catch(function(e){if(e.message!=="ver"&&!loaded)$("list").textContent="No se pudo cargar la agenda. Intenta de nuevo en un momento."})}
+function openV(bad){$("v-lb").textContent=bad?"Código incorrecto. Inténtalo de nuevo.":"Escribe el código para ver la agenda";$("v-in").value="";if(!$("vdlg").open)$("vdlg").showModal()}
+function askView(bad){
+  vcode="";try{localStorage.removeItem("av")}catch(e){}
+  loaded=false;items=[];$("week").textContent="";$("undated").textContent="";$("stat").textContent="";
+  var l=$("list");l.textContent="";var b=el("button","pri","Escribir código para ver la agenda");b.onclick=function(){openV(false)};l.appendChild(b);
+  openV(bad)}
 function patch(x,ch){return api("PATCH","?id="+encodeURIComponent(x.id),Object.assign({},x,ch)).then(load).catch(function(e){alert(e.message);load()})}
 
 function card(x){
@@ -184,6 +197,7 @@ $("del").onclick=function(){
 
 function setMode(){$("mode").textContent=code?"Salir de edición":"Editar";$("add").hidden=!code;render()}
 $("mode").onclick=function(){if(code){code="";try{sessionStorage.removeItem("ac")}catch(e){}setMode()}else{$("c-in").value="";$("cdlg").showModal()}};
+$("v-ok").onclick=function(){var v=$("v-in").value.trim();if(!v)return;vcode=v;try{localStorage.setItem("av",v)}catch(e){}$("vdlg").close();load()};
 $("c-no").onclick=function(){$("cdlg").close()};
 $("c-ok").onclick=function(){var v=$("c-in").value.trim();if(!v)return;code=v;try{sessionStorage.setItem("ac",v)}catch(e){}$("cdlg").close();setMode()};
 $("prev").onclick=function(){sel=addDays(sel,-1);render()};
