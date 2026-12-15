@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda del gerente: ECOM San Juan de Huayllay</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1f3864">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--text:#1b2433;--muted:#667085;--line:#dde2ea;--accent:#1f3864;--accent-t:#fff;--red:#d93025;--amber:#e8a200;--green:#1e8e3e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#1a2130;--text:#e9edf5;--muted:#9aa5b8;--line:#2c3547;--accent:#7fa4ec;--accent-t:#0b1220;--red:#ff6b61;--amber:#ffca3d;--green:#4cc972;color-scheme:dark}}
@@ -204,6 +210,7 @@ $("prev").onclick=function(){sel=addDays(sel,-1);render()};
 $("next").onclick=function(){sel=addDays(sel,1);render()};
 $("hoy").onclick=function(){sel=TODAY;render()};
 $("add").onclick=function(){openDlg(null)};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
 setMode();load();setInterval(load,60000);
 </script>
 </body>
